@@ -123,28 +123,108 @@ This suggests that the category is not only large, but also expanding at a pace 
 
 ### 5.3 Product Performance
 
-- Top and bottom products by revenue (using `product_id` or product attributes such as weight and photo count, since Olist has no sub-category).
-- Price distribution and price-band analysis.
-- Pareto (80/20) of products.
+1. #### Products outline
+Health and Beauty includes 1848 products, with average price $R 145, similar as 75% quartile price. It says, that 75% of the products costs less than $R 145 and that we have massive outliers, which is common when working with money values, like prices.
+![product_share](Assets/price_bands.png)
+
+Since prices are heavily skewed, I want to check the outliers and their impact in revenue. Table below present some of the important details about outliers.
+<div>
+<style type="text/css">
+</style>
+<table id="T_4d585">
+  <thead>
+    <tr>
+      <th id="T_4d585_level0_col0" class="col_heading level0 col0" >Flagged products</th>
+      <th id="T_4d585_level0_col1" class="col_heading level0 col1" >Units sold</th>
+      <th id="T_4d585_level0_col2" class="col_heading level0 col2" >Min price (R$)</th>
+      <th id="T_4d585_level0_col3" class="col_heading level0 col3" >Weighted avg price (R$)</th>
+      <th id="T_4d585_level0_col4" class="col_heading level0 col4" >Max price (R$)</th>
+      <th id="T_4d585_level0_col5" class="col_heading level0 col5" >Median actual weight (kg)</th>
+      <th id="T_4d585_level0_col6" class="col_heading level0 col6" >Avg volumetric weight (kg)</th>
+      <th id="T_4d585_level0_col7" class="col_heading level0 col7" >Max volumetric weight (kg)</th>
+      <th id="T_4d585_level0_col8" class="col_heading level0 col8" >Revenue (R$)</th>
+      <th id="T_4d585_level0_col9" class="col_heading level0 col9" >Revenue share (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td id="T_4d585_row0_col0" class="data row0 col0" >36</td>
+      <td id="T_4d585_row0_col1" class="data row0 col1" >76</td>
+      <td id="T_4d585_row0_col2" class="data row0 col2" >R$ 849.90</td>
+      <td id="T_4d585_row0_col3" class="data row0 col3" >R$ 1,270.97</td>
+      <td id="T_4d585_row0_col4" class="data row0 col4" >R$ 3,124.00</td>
+      <td id="T_4d585_row0_col5" class="data row0 col5" >0.850</td>
+      <td id="T_4d585_row0_col6" class="data row0 col6" >14.115</td>
+      <td id="T_4d585_row0_col7" class="data row0 col7" >50.325</td>
+      <td id="T_4d585_row0_col8" class="data row0 col8" >R$ 96,593.78</td>
+      <td id="T_4d585_row0_col9" class="data row0 col9" >10.55%</td>
+    </tr>
+  </tbody>
+</table>
+<div>
+Our upper fence for the outlier price starts from the 849.90 reais. First, there are 36 products flagged as outliers using IQR rule. These outliers account for only 76 sold products, and as seen on the price distribution chart, represent only 2% of the total product range. Outliers are represented both by light and heavy items, with meadian actual weight just 0.85 kg and max volumetric weight 50kg. They also brought 10% of revenue, so excluding them from analysis wouldn't be effective.
+
+Since we don't have subcategories or any additional information about the product except the category name. I am dividing data into 9 subcategories by price and by size. Each product will have 3 bands, representing Low/Mid/High price/size divided by tertiles(33.3%) in the underlying distribution.
+
+
+
+2. #### Which combination of price/size generated most of the sales?
+
+Since our data doesn't have information on availability, we can't establish true demand or causality. But we can discover, which products drive sales in the Health and Beaty category. As shown on the matrix below, products in a high/high corner has most of listed products and drives revenue. Health and Beaty are driven by high-price items, this information can help sellers to correctly understand what products are growth drivers and where most of the revenue concentrated.
+
+![price_size_matrix](Assets/price_size_matrix.png)
+
+Chart below presents Pareto analysis of the Health and Beaty products. Category follows Pareto principle, and top 21% of products account for the 80% of revenue. Furthermore, as it is shown on the chart, top 10 products accounts for 21% of the revenue. Detailed Product analysis, may uncover additional information about product demand, customers buying behaviour, price elasticity.
+
+![pareto_products](Assets/pareto_top_products.png)
 
 ### 5.4 Customer Behaviour
 
-- New vs repeat customers.
+Olist acts as a middleman between retailers and marketplaces. It means, that it has data aggregated from different sellers and different marketplaces, which yields much more diverse dataset. Olist data includes sample of 7.7k unique customers.
+At the start of period(2017-08-01), there was 1.35k unique customer, in 1 year, customer base grew by 6.3k. This considerable growth, balanced by high churn rate, 99% of customers churned within 1 year period. It is not critical for the Olist business model, since they provide retail engine for, so customers naturally come from different platform and sellers.
+Customer repeat rate for is 1.45%, which as well would be catastrophical for normal retailer, but is normal for olist business model.
+To Analyse Customer behaviour for H&B, I am going to compare it with All categories baseline. Here is 3 angles, 
+
+=== ANGLE 1: CONSUMABLE REPLENISHMENT ===
+Unique Health & Beauty Customers:        8,498
+Repeat Rate (within Health & Beauty):    1.67%
+Repeat Rate (across ANY Olist category): 3.95%
+Median Replenishment Window:             12 days
+
+=== ANGLE 2: MEDIAN FREIGHT-TO-PRICE RATIO (%) BY STATE ===
+category_group  Health & Beauty  Rest of Platform
+customer_state                                   
+SP                         17.6              18.8
+MG                         20.6              24.2
+RJ                         19.6              24.1
+RS                         22.4              25.7
+PR                         22.7              25.0
+BA                         24.8              29.3
+SC                         21.7              25.0
+PE                         27.2              33.2
+
+=== ANGLE 3: HEALTH & BEAUTY PRICE TIERS & INSTALLMENTS ===
+                     orders  share_of_orders  avg_order_value  \
+price_tier                                                      
+Everyday (< R$60)      3112             36.0             52.8   
+Mid-Tier (R$60–150)    3392             39.2            118.7   
+Premium (> R$150)      2143             24.8            397.8   
+
+                     avg_installments  pct_using_installments  
+price_tier                                                     
+Everyday (< R$60)                 1.8                    39.7  
+Mid-Tier (R$60–150)               3.1                    62.2  
+Premium (> R$150)                 4.7                    72.4
 - Orders per customer and basket size.
 - Payment methods and installments.
 
-### 5.5 Regional Results
 
-- Revenue and orders by state (map or bar chart).
-- Freight cost and delivery time by state.
-- Concentration in São Paulo vs underserved regions.
-
-### 5.6 Seller Analysis
+### 5.5 Seller Analysis
 
 - Number of active sellers, top-seller revenue share, seller geography.
 - Seller performance vs review score.
 
-### 5.7 Delivery and Customer Satisfaction
+### 5.6 Delivery and Customer Satisfaction
 
 - Review score distribution.
 - Delivery time vs review score.

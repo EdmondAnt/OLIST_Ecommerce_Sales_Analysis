@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL, Engine
 from pathlib import Path
-from pandas import read_sql_query, DataFrame
+from pandas import DataFrame
 from sqlalchemy.exc import SQLAlchemyError
 
 
@@ -79,8 +79,24 @@ def load_sql_to_df( file_path: str | Path,
             f"Current working directory: {Path.cwd()}"
         ) from error
  
-    with sql_engine.connect() as conn:
-        return read_sql_query(text(raw_sql), con=conn)
+    script = "SET NOCOUNT ON;\n" + raw_sql
+
+    dfs: list[DataFrame] = []
+    conn = sql_engine.raw_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(script)
+        while True:
+            if cursor.description is not None:   # this result set has rows/columns
+                columns = [col[0] for col in cursor.description]
+                rows = [tuple(row) for row in cursor.fetchall()]
+                dfs.append(DataFrame.from_records(rows, columns=columns))
+            if not cursor.nextset():
+                break
+    finally:
+        conn.close()   # temp tables are dropped here
+
+    return dfs
 
 
 if __name__ == "__main__":
