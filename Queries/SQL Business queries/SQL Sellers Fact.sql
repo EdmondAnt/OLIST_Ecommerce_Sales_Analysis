@@ -120,6 +120,8 @@ SELECT
 
     -- funnel attributes (NULL for organic / unattributed sellers)
     CASE WHEN d.seller_id IS NULL THEN 'organic_or_unattributed'
+         WHEN m.origin IN ('direct_traffic', 'referral')            THEN 'direct_referral'
+         WHEN m.origin IN ('email', 'display', 'other_publicities') THEN 'other_marketing'
          ELSE COALESCE(m.origin, 'unknown') END                  AS acquisition_channel,
     CASE WHEN d.seller_id IS NULL THEN 0 ELSE 1 END              AS is_funnel_seller,
     m.landing_page_id,
